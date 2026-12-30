@@ -2,7 +2,7 @@
 
 This is my second AI assignment. It is a small app that reads files from a Google Drive folder and answers questions about them. Each answer shows which file it came from.
 
-Demo video: PASTE-YOUR-LINK-HERE
+Demo video: https://drive.google.com/drive/folders/1dNjtdxi_3NPAZCe8b5c4PB4Op9rknliN?usp=sharing
 
 ## What it does
 
