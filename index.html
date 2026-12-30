@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Drive Assistant</title>
+<style>
+body{max-width:720px;margin:30px auto;padding:0 16px;font:16px/1.5 system-ui,sans-serif}
+input{padding:10px;font:inherit;width:70%}
+button{padding:10px 16px;font:inherit}
+.msg{border:1px solid #ccc;border-radius:8px;padding:12px;margin:10px 0;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Drive Assistant</h1>
+<p><button id="sync">Sync Drive</button>
+<input id="key" type="password" placeholder="Admin key (optional)" style="width:50%"></p>
+<p id="status"></p>
+<div id="chat"></div>
+<form id="form">
+<input id="q" placeholder="Ask about your documents" required>
+<button>Ask</button>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const query = $("q").value;
+  const box = document.createElement("div");
+  box.className = "msg";
+  box.textContent = "You: " + query + "\n\nThinking...";
+  $("chat").appendChild(box);
+  $("q").value = "";
+  try {
+    const r = await fetch("/ask", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "x-api-key": $("key").value},
+      body: JSON.stringify({query})
+    });
+    if (!r.ok) throw new Error("Server error " + r.status + ". Check the terminal.");
+    const res = await r.json();
+    box.textContent = "You: " + query + "\n\n" + res.answer +
+      (res.sources.length ? "\n\nSources: " + res.sources.join(", ") : "");
+  } catch (err) {
+    box.textContent = err.message;
+  }
+};
+
+$("sync").onclick = async () => {
+  $("status").textContent = "Syncing...";
+  try {
+    const r = await (await fetch("/sync-drive", {method: "POST"})).json();
+    $("status").textContent = "Indexed " + r.indexed.length + ", unchanged " + r.unchanged +
+      ", skipped " + Object.keys(r.skipped).length + ", deleted " + r.deleted;
+  } catch (err) {
+    $("status").textContent = "Sync failed. Check the terminal.";
+  }
+};
+</script>
+</body>
+</html>
